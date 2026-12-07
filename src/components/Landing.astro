@@ -26,6 +26,9 @@ const faqs = [
   ['What do I need to join?', 'An email address. After you join, there are two optional questions: where you live and what worries you most.'],
   ['What if my details appear in more than one place?', 'Each copy needs its own fix. Removing the original can leave copies with brokers or in search results, so Koverr will start at the source and then work through the copies.'],
 ];
+// The accordion rests on one exit when nothing is hovered, and it leads the row.
+const home = 'Sold';
+const ways = [...paths].sort((a, b) => Number(b.name === home) - Number(a.name === home));
 const record = [
   ['3 Nov', 'Found on the directory page', false],
   ['3 Nov', 'Removal request approved and sent', false],
@@ -72,22 +75,32 @@ const record = [
           <h2 id="paths-title">Six ways out, and who gains.</h2>
           <p>Each exit pays someone different and costs you something different. Most tools watch one. Koverr is being built to work all six.</p>
         </div>
-        <div class="table-wrap">
-          <table class="exits">
-            <caption class="visually-hidden">The six ways personal data gets out, who gains from each, what it can cost you, and the fix</caption>
-            <thead><tr><th scope="col">How it gets out</th><th scope="col" class="col-gain">Who gains</th><th scope="col" class="col-loss">What it can cost you</th><th scope="col" class="col-fix">The fix</th></tr></thead>
-            <tbody>
-              {paths.map(path => (
-                <tr>
-                  <th scope="row"><span class="exit-name">{path.name}</span><span class="exit-what">{path.what}</span></th>
-                  <td class="col-gain" data-label="Who gains">{path.gain}</td>
-                  <td class="col-loss" data-label="What it can cost you">{path.cost}</td>
-                  <td class="col-fix" data-label="The fix">{path.fix}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul class="ways" aria-label="The six ways personal data gets out">
+          {ways.map((path, index) => (
+            <li class="way" data-home={path.name === home ? '' : undefined} data-open={path.name === home ? '' : undefined}>
+              <span class="way-rail" aria-hidden="true"><span class="way-num">{String(index + 1).padStart(2, '0')}</span><span class="way-rail-name">{path.name}</span></span>
+              <div class="way-main">
+                <h3 class="way-head">
+                  <button type="button" class="way-tab" aria-expanded={path.name === home} aria-controls={`way-${path.name.toLowerCase()}`}>
+                    <span class="way-num">{String(index + 1).padStart(2, '0')}</span>
+                    <span class="way-name">{path.name}</span>
+                    <Icon name="plus" size={22} class="way-icon" />
+                  </button>
+                </h3>
+                <div class="way-collapse" id={`way-${path.name.toLowerCase()}`}>
+                  <div class="way-detail">
+                    <p class="way-what">{path.what}</p>
+                    <dl class="way-facts">
+                      <div><dt>Who gains</dt><dd>{path.gain}</dd></div>
+                      <div><dt>What it can cost you</dt><dd>{path.cost}</dd></div>
+                      <div class="way-fix"><dt>The fix</dt><dd>{path.fix}</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
         <a class="text-link" href="/leak-map/">See breaches and trackers on the full leak map <Icon name="arrow" size={17} /></a>
       </div>
     </section>
@@ -169,6 +182,38 @@ const record = [
   if (calm.matches) {
     gsap.fromTo('.headline-line > span', { yPercent: 52, opacity: .48 }, {
       yPercent: 0, opacity: 1, duration: .9, ease: 'expo.out', stagger: .075, clearProps: 'transform,opacity',
+    });
+  }
+
+  // Six ways out: one column is open at a time. Nothing hovered or focused means the home column (Sold) is open. A mouse
+  // waits a beat before switching, so sweeping across the row doesn't flash every column open. Touch opens on tap.
+  const ways = document.querySelector<HTMLElement>('.ways');
+  if (ways) {
+    const items = [...ways.querySelectorAll<HTMLElement>('.way')];
+    const home = items.find(item => item.hasAttribute('data-home')) ?? items[0];
+    let wait = 0;
+    const show = (target: HTMLElement) => {
+      clearTimeout(wait);
+      for (const item of items) {
+        const open = item === target;
+        item.toggleAttribute('data-open', open);
+        item.querySelector('.way-tab')?.setAttribute('aria-expanded', String(open));
+      }
+    };
+    for (const item of items) {
+      item.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return;
+        clearTimeout(wait);
+        wait = window.setTimeout(() => show(item), 70);
+      });
+      item.addEventListener('focusin', () => show(item));
+      item.querySelector('.way-tab')?.addEventListener('click', () => show(item));
+    }
+    ways.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !ways.querySelector(':focus-visible')) show(home);
+    });
+    ways.addEventListener('focusout', event => {
+      if (!ways.contains(event.relatedTarget as Node | null)) show(home);
     });
   }
 
