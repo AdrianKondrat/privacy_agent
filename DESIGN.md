@@ -89,10 +89,10 @@ components:
     backgroundColor: "{colors.exposure-2}"
     textColor: "{colors.text}"
     rounded: "{rounded.none}"
-  hero-record:
+  hero-tile:
     backgroundColor: "{colors.card}"
     textColor: "{colors.text}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.none}"
   leak-record:
     backgroundColor: "{colors.bone}"
     textColor: "{colors.bone-ink}"
@@ -114,7 +114,7 @@ The page is a near-black market floor with one bone-coloured table and one full 
 - Heavy, compact display type over quiet, generous body type.
 - Flat fills separated by tone and space. No shadows, no gradients, no borders doing the work of spacing.
 - Real, sourced figures or clearly labelled fictional ones.
-- One authored motion: colour returning to a record as it is fixed.
+- One authored motion: colour returning to a record as it is fixed. The hero tiles are the same idea at the scale of a whole person.
 
 ## Colors
 
@@ -164,7 +164,7 @@ A neutral near-black ground with a stepped grey ramp for exposure, one green, an
 
 ## Layout
 
-A 1280px measure with a fluid gutter. The home page runs: headline, then the form beside the leak record in the first viewport, one breaches map with its ledger, the six ways out as a table on bone, a short "who picks it up" section with two greyscale photographs, the full sample record, the FAQ, and the green close.
+A 1280px measure with a fluid gutter. The home page runs: headline and form on a ground panel over a full-bleed wall of hero tiles in the first viewport, one breaches map with its ledger, the six ways out as a table on bone, a short "who picks it up" section with two greyscale photographs, the full sample record, the FAQ, and the green close.
 
 Spacing has two intervals. A major break (88 to 168px) sits next to the bone and green fields. A shorter run (56 to 104px) separates dark sections from each other, where the tone change already marks the edge. Below 1050px the hero and sections stack into one column. Below 900px the header drops its links. On a phone the treemap becomes a ranked list, largest first, with the selected item's detail opening inline.
 
@@ -197,7 +197,7 @@ Square by default. Tiles, list rows and tables have no radius. Controls, chips a
 - **Ledger:** "who can use it" and "what it can cost you" on ground-coloured panels. Both are text, no colour.
 
 ### Leak record
-- **Hero record:** a card on dark. It starts grey and "Exposed". As each step lands, a tinted band wipes across the row and its text turns Fix Green; the visible address is replaced by "Not on the page". A Replay button restarts it. Reduced motion shows the finished state.
+- **Hero tiles:** a full-bleed wall of square tiles behind the headline panel (88px, 76px on phones, 2px gaps). Each face is one fictional detail (a name, an address, a password) on the exposure ramp, brighter for more sensitive data; some are blank shade. On load a diagonal wave from the top-left turns every tile face down to Card, 40ms per diagonal and 700ms per flip. A pointer lifts tiles within 110px for 900ms; an idle sweep and one random tile every 1.6s keep the open part of the wall moving. As a tile closes, a Fix Green border and tick show for a moment and fade. A caption counts covered details and says the data is fictional. The tiles are hidden from assistive tech. Reduced motion shows every tile face down and nothing moves.
 - **Sample record:** the same idea on bone, with Fix Deep. It colours row by row the first time it is read, and stays finished with reduced motion or without script. It carries the blurred address a visitor can reveal.
 
 ### Six ways out
