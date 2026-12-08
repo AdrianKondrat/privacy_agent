@@ -15,7 +15,7 @@ The radial map starts with a clearly labelled fictional footprint. Filters selec
 
 The leak map reads `src/data/leak-map.json`. Refresh it with `npm run leak-map-data`, which pulls the Have I Been Pwned breach list and the latest WhoTracks.me month (both CC BY 4.0). Sector groups, short names and severity steps are defined in `scripts/leak-map-data.mjs`.
 
-The pages share an email signup with two optional follow-up questions, a leak record that starts in black and white and gains colour as the leak is fixed, a market map of real breach data, the six leak paths, a sample leak record, and an FAQ. Headlines, the six paths and the question options live in `src/lib/launch.ts`. Astro serves the pages and the signup endpoint. React owns the hero record, the market map and the leak map. GSAP drives the headline reveal. On phones the market map becomes a ranked list.
+The pages share an email signup with two optional follow-up questions, a hero wall of fictional personal details that flip face down, a market map of real breach data, the six leak paths, a sample leak record, and an FAQ. Headlines, the six paths and the question options live in `src/lib/launch.ts`. Astro serves the pages and the signup endpoint. React owns the hero tiles, the market map and the leak map. GSAP drives the headline reveal. On phones the market map becomes a ranked list.
 
 The brand rule: exposure is black and white, and colour returns when something is fixed. Greys show exposure; one green marks fixed leaks and the main action. Reduced motion shows the fixed state without animation.
 

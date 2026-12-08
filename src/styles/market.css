@@ -37,10 +37,10 @@
 body { background: var(--ground); color: var(--text); line-height: 1.6; letter-spacing: .004em; }
 p, li, dd { text-wrap: pretty; }
 .ledger-section, .finding { letter-spacing: 0; line-height: 1.55; }
-h3, .hero-record h2 { font-weight: 700; letter-spacing: -.025em; line-height: 1.12; }
+h3 { font-weight: 700; letter-spacing: -.025em; line-height: 1.12; }
 dt, th, .signup label, .signup legend, .market-title { font-weight: 600; }
 .market-sub, .ledger-meta, .photo figcaption, .market-source, .signup-note { font-weight: 400; }
-.ledger-meta, .record-value, .log-date, .tile-value, .market-ticker dd { font-variant-numeric: tabular-nums; }
+.ledger-meta, .log-date, .tile-value, .market-ticker dd { font-variant-numeric: tabular-nums; }
 ::selection { background: var(--fix); color: var(--fix-ink); }
 input { caret-color: var(--fix); }
 .ledger-section :focus-visible, .sample-section .finding :focus-visible { outline-color: var(--bone-ink); }
@@ -61,9 +61,8 @@ h2 { font-size: var(--step-3); }
 .market-opening { background: var(--ground); padding-bottom: var(--run); }
 .market-opening h1 { line-height: .95; }
 .market-hero { display: grid; gap: clamp(24px, 3vw, 40px); padding-block: clamp(16px, 3vw, 40px) clamp(32px, 3.5vw, 48px); }
-.hero-action { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
 .hero-copy { display: grid; gap: 1.75rem; align-content: start; }
-.hero-action .signup { margin-top: 0; }
+.hero-copy .signup { margin-top: 0; }
 .market-hero h1 { font-size: var(--step-4); }
 .headline-line { display: block; overflow: hidden; padding-bottom: .06em; }
 .headline-line > span { display: inline-block; }
@@ -236,8 +235,6 @@ h2 { font-size: var(--step-3); }
 
 @media (max-width: 1050px) {
   .market { grid-template-columns: 1fr; }
-  .hero-action { grid-template-columns: 1fr; }
-  .hero-record { max-width: 640px; }
   .market-hero, .section-head, .sample-layout, .faq-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
@@ -260,7 +257,7 @@ h2 { font-size: var(--step-3); }
   .way-facts { margin-top: 0; }
 }
 @media (max-width: 760px) {
-  .hero-action, .market-ticker { grid-template-columns: 1fr; }
+  .market-ticker { grid-template-columns: 1fr; }
   .market-header .header-inner { min-height: 68px; }
   .market-hero { padding-block: 24px 36px; }
   .market-canvas { min-height: 0; }
@@ -290,28 +287,44 @@ h2 { font-size: var(--step-3); }
 @media (max-width: 760px) { .photo-band img { aspect-ratio: 3 / 2; } }
 
 
-/* Hero record: exposure in black and white, colour returns as the leak is fixed */
-.hero-record { background: var(--card); color: var(--text); border-radius: 2px; overflow: hidden; }
-.record-bar, .record-foot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem 1.25rem; font-size: var(--small); color: var(--text-muted); }
-.record-bar { background: var(--raised); font-weight: 700; color: var(--text); }
-.record-body { padding: 1.25rem 1.25rem 1rem; }
-.hero-record h2 { font-size: var(--step-2); margin-bottom: .9rem; }
-.record-facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding-block: .55rem; border-top: 1px solid var(--raised); font-size: var(--small); }
-.record-facts dt { font-weight: 700; color: var(--text-muted); }
-.record-value { font-weight: 800; color: var(--text); transition: color 500ms var(--ease-out); }
-.hero-record[data-state="fixed"] .record-value { color: var(--fix); }
-.record-log { list-style: none; margin: 0; padding: 0; }
-.record-log li { display: grid; grid-template-columns: 4.5rem 1fr; gap: .75rem; padding-block: .55rem; border-top: 1px solid var(--raised); font-size: var(--small); color: var(--ink-dim); transition: color 500ms var(--ease-out); }
-.record-log li[data-reached="true"] { color: var(--text); }
-.record-log li[data-done="true"] { color: var(--fix); }
-.record-log .log-date { font-weight: 700; font-variant-numeric: tabular-nums; }
-.record-foot { border-top: 1px solid var(--raised); }
-.record-status { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); }
-.record-status .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-dim); border: 0; transition: background-color 500ms var(--ease-out); }
-.hero-record[data-state="fixed"] .status-dot { background: var(--fix); }
-.hero-record[data-state="fixed"] .record-status { color: var(--fix); }
-.record-replay { min-height: 44px; padding: 0 .5rem; border: 0; background: none; color: var(--text); font-weight: 700; font-size: var(--small); text-decoration: underline; text-underline-offset: .22em; }
-.record-replay:hover { color: var(--fix); }
+/* Hero: a wall of one person's details, turned face down. Grey is exposure; green only as a tile closes. */
+.tile-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: clamp(600px, calc(100svh - 84px), 900px); }
+.hero-tiles { --hero-tile: 88px; position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(var(--cols, 1), var(--hero-tile)); grid-auto-rows: var(--hero-tile); gap: 2px; align-content: start; }
+.hero-tile { perspective: 560px; }
+.hero-tile-turn { position: relative; height: 100%; transform-style: preserve-3d; }
+.hero-tile.is-covered .hero-tile-turn { transform: rotateX(180deg); }
+.hero-tile-face, .hero-tile-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hero-tile-face { display: grid; align-content: end; gap: 2px; padding: 8px; overflow: hidden; background: var(--x0); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.hero-tile-face[data-shade="1"] { background: var(--x1); color: var(--text); }
+.hero-tile-face[data-shade="2"] { background: var(--x2); color: var(--text); }
+.hero-tile-face[data-shade="3"] { background: var(--x3); color: var(--ground); }
+.hero-tile-face[data-shade="4"] { background: var(--x4); color: var(--ground); }
+/* Decorative and hidden from assistive tech, so the tile text sits under the 14px floor. */
+.hero-tile-face small { font-size: 10px; line-height: 1.1; opacity: .72; }
+.hero-tile-face b { font-size: 12px; line-height: 1.12; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.hero-tile-back { transform: rotateX(180deg); background: var(--card); }
+.hero-tile-back::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--fix); background: no-repeat center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234be38a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); opacity: 0; }
+.hero-tile.is-fixed .hero-tile-back::after { opacity: 1; }
+.hero-tiles-note { position: absolute; right: var(--gutter); bottom: 16px; z-index: 1; margin: 0; padding: .5rem .75rem; background: var(--ground); color: var(--text-muted); font-size: var(--small); line-height: 1.35; }
+.hero-tiles-count { color: var(--fix); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile-hero .market-hero { padding-block: 48px; }
+.hero-panel { display: grid; gap: clamp(24px, 3vw, 36px); width: min(100%, 720px); padding: clamp(24px, 3.5vw, 44px); background: var(--ground); }
+.hero-panel h1 { font-size: clamp(2.05rem, 6vw, 4.75rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-tile-turn { transition: transform 700ms cubic-bezier(.65, 0, .35, 1); }
+  .hero-tile-back::after { transition: opacity 900ms var(--ease-out); }
+  .hero-tile.is-fixed .hero-tile-back::after { transition-duration: 120ms; }
+}
+@media (max-width: 760px) {
+  .hero-tiles { --hero-tile: 76px; }
+  .hero-tile-face { padding: 6px; }
+  .hero-tile-face b { font-size: 11px; overflow-wrap: normal; }
+  /* Phones: three rows of tiles above the panel; the note closes the panel. */
+  .tile-hero { align-items: end; min-height: 0; }
+  .tile-hero .market-hero { padding-block: 232px 0; width: 100%; }
+  .hero-panel { padding: 24px var(--gutter) 72px; }
+  .hero-tiles-note { left: var(--gutter); right: var(--gutter); bottom: 24px; padding: 0; }
+}
 
 .market-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: end; margin-bottom: .5rem; }
 .market-intro .market-heading { font-size: var(--step-3); letter-spacing: -.04em; line-height: .99; max-width: 12ch; }
@@ -322,7 +335,6 @@ h2 { font-size: var(--step-3); }
 .photo img { filter: grayscale(1) contrast(1.05); }
 .photo-band img { aspect-ratio: 21 / 9; object-fit: cover; object-position: center 35%; }
 .photo figcaption a { color: var(--text); }
-.record-log .log-event { color: inherit; display: block; }
 .market-ticker > div { justify-content: flex-end; }
 .market-footer .footer-inner p.footer-mark { font-size: clamp(5rem, 24vw, 22rem); color: var(--x1); line-height: .8; }
 
@@ -353,12 +365,9 @@ h2 { font-size: var(--step-3); }
 .finding-foot { border-color: #d3d4cb; }
 
 /* The one authored motion: colour returns as a leak is fixed. A tinted band wipes across each fixed row, then its text takes the colour. */
-.record-log li, .finding-log li { position: relative; isolation: isolate; }
-.record-log li::before, .finding-log li::before { content: ''; position: absolute; inset: 0 -.6rem; z-index: -1; background: color-mix(in srgb, var(--fix) 14%, transparent); clip-path: inset(0 100% 0 0); transition: clip-path 220ms var(--ease-out); }
-.record-log li[data-done="true"]::before { clip-path: inset(0); transition-duration: 700ms; }
+.finding-log li { position: relative; isolation: isolate; }
+.finding-log li::before { content: ''; position: absolute; inset: 0 -.6rem; z-index: -1; background: color-mix(in srgb, var(--fix) 14%, transparent); clip-path: inset(0 100% 0 0); transition: clip-path 220ms var(--ease-out); }
 .finding-log li[data-done="true"]::before { background: color-mix(in srgb, var(--fix-deep) 12%, transparent); clip-path: inset(0); transition-duration: 700ms; }
-@keyframes value-in { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
-.hero-record[data-state="fixed"] .record-value { animation: value-in 520ms var(--ease-out) both; }
 
 /* Sample record: grey until it is first read, then each fixed row takes its turn. */
 .finding[data-armed]:not([data-fixed]) li[data-done="true"]::before { clip-path: inset(0 100% 0 0); }
