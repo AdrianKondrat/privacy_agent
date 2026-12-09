@@ -1,0 +1,213 @@
+/* The home page as a deck of sheets. On a big enough screen the page itself doesn't scroll (html.deck, set by the script
+   in Landing.astro): one sheet fills the view under the header and the bookmarks, and a scroll gesture moves a whole sheet
+   at a time. The next sheet slides up over the current one, which sinks back; going back, the current sheet slides down.
+   Without the script, and on phones, the sheets are a plain scrolling page. Sheets keep their own surface: ground, card,
+   bone and the green close. */
+:root {
+  --bar: 72px; /* header height */
+  --tabs: 0px; /* height of a second bookmark row, when the bookmarks don't fit beside the logo */
+  --sheet-radius: 14px;
+  --deck-move: 620ms;
+  --deck-ease: cubic-bezier(.76, 0, .18, 1);
+}
+
+.market-header { position: sticky; top: 0; z-index: 30; }
+.market-header .header-inner { min-height: var(--bar); }
+
+.sheet { position: relative; border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; }
+.stack .sheet[id] { scroll-margin-top: calc(var(--bar) + var(--tabs)); }
+/* Dark on dark needs an edge: a hairline of light along the top of every dark sheet. */
+.sheet-ground, .sheet-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .09); }
+.sheet-ground { background: var(--ground); --tab: #232522; --tab-ink: var(--text); }
+.sheet-card { background: var(--card); --tab: #2f312d; --tab-ink: var(--text); }
+.sheet-bone { background: var(--bone); --tab: var(--bone); --tab-ink: var(--bone-ink); }
+.sheet-green { background: var(--fix); --tab: var(--fix); --tab-ink: var(--fix-ink); }
+.sheet:focus { outline: none; }
+
+/* The deck */
+html.deck, html.deck body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.deck .stack { position: fixed; inset: calc(var(--bar) + var(--tabs)) 0 0; isolation: isolate; }
+html.deck .sheet {
+  position: absolute; inset: 0; z-index: var(--i);
+  display: flex; flex-direction: column;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  transform-origin: 50% 0;
+  transition: transform var(--deck-move) var(--deck-ease) var(--delay, 0ms), filter var(--deck-move) var(--deck-ease) var(--delay, 0ms), visibility 0s linear calc(var(--deck-move) + var(--delay, 0ms));
+}
+html.deck .sheet > * { flex: none; }
+/* Content is centred in the sheet; if it is taller than the sheet it starts at the top and the sheet scrolls. */
+html.deck .sheet > :first-child { margin-top: auto; }
+html.deck .sheet > :last-child { margin-bottom: auto; }
+html.deck .sheet[data-state="current"] { transform: none; visibility: visible; transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0s; }
+html.deck .sheet[data-state="over"] { transform: translateY(calc(100% + 32px)); visibility: hidden; }
+html.deck .sheet[data-state="under"] { transform: translateY(-10px) scale(.95); filter: brightness(.38); visibility: hidden; }
+html.deck .stack[data-instant] .sheet { transition: none; }
+html.deck .launch > .launch-inner { flex: 1 0 auto; }
+html.deck .launch > :first-child { margin-top: 0; }
+
+/* Each sheet fits the view: section rhythm comes from the sheet, not from padding. */
+.stack .market-opening { padding: 0; }
+.stack .tile-hero { min-height: calc(100svh - var(--bar) - var(--tabs)); }
+html.deck .market-opening { min-height: 100%; }
+html.deck .tile-hero { min-height: 100%; flex: 1; }
+html.deck .market-opening { display: flex; flex-direction: column; }
+.stack .tile-hero .market-hero { padding-block: 24px; }
+/* Short screens: the headline and panel scale with the view's height as well as its width. */
+.stack .hero-panel { padding: clamp(20px, 4svh, 44px); gap: clamp(16px, 3svh, 36px); }
+.stack .hero-panel h1 { font-size: clamp(2.05rem, min(6vw, 8.4svh), 4.75rem); }
+.stack .hero-copy { gap: clamp(1rem, 2.4svh, 1.75rem); }
+.stack .market-stage { padding-block: clamp(28px, 4svh, 48px); gap: clamp(.75rem, 1.6svh, 1.25rem); }
+.stack .market-intro { margin-bottom: 0; }
+.stack .market-intro .market-heading { font-size: clamp(2rem, 3.4vw, 3.2rem); }
+.stack .market-intro { align-items: center; }
+.stack .market-intro p { font-size: 1rem; }
+/* The map takes the height left in the view and the treemap is laid out to that box (MarketMap's fill mode). */
+.stack .market-canvas:not([style]) { height: clamp(220px, calc(100svh - 600px), 540px); }
+/* The ledger takes the map's height and scrolls inside it, instead of stretching the row. */
+.stack .market-ledger { contain: size; overflow: auto; overscroll-behavior: contain; }
+.stack .market-board { padding-bottom: .75rem; }
+.stack .market-ticker { margin: 0; gap: .75rem 3rem; }
+.stack .market-ticker > div { gap: .25rem; }
+.stack .market-ticker dd { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
+.stack .market-ticker dt { max-width: 40ch; }
+.stack .market-source { line-height: 1.45; }
+
+.stack .ledger-section { padding-block: clamp(32px, 5svh, 64px); }
+.stack .ways { height: clamp(26rem, calc(100svh - 240px), 42rem); }
+@media (max-width: 900px) { .stack .ways { height: auto; } }
+
+/* Who picks it up: copy on the left, the two photographs side by side, so it reads in one view. */
+.stack .picks-section { padding-block: clamp(32px, 5svh, 64px); }
+.picks-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(20px, 3vw, 40px); align-items: end; }
+.picks-copy { align-self: center; }
+.picks-copy p { margin-top: 1.25rem; font-size: var(--step-1); max-width: 34ch; }
+.stack .picks-layout .photo-band { margin: 0; }
+.picks-layout .photo img { height: clamp(240px, calc(100svh - 340px), 560px); aspect-ratio: auto; object-fit: cover; }
+.picks-layout .photo-pit img { object-position: 40% center; }
+
+.stack .sample-section { padding-block: clamp(32px, 5svh, 64px); }
+.stack .faq-section { padding-block: clamp(32px, 5svh, 64px); }
+.stack .faq-section .faq-list { max-height: calc(100svh - var(--bar) - var(--tabs) - 140px); overflow: auto; }
+.stack .faq-section details { background: var(--ground); }
+.stack .faq-section details[open] { background: var(--raised); }
+
+/* The close: the green field, with the footer as the last strip of the last sheet. */
+.stack .launch { align-content: stretch; grid-template-rows: 1fr auto; }
+.stack .launch-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding-block: clamp(40px, 8svh, 96px); }
+.stack .launch-inner h2 + p { margin-top: 1.25rem; }
+.launch-pilot { margin-top: 1rem; }
+.launch-pilot a { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.stack .market-footer { padding-top: clamp(32px, 6svh, 72px); }
+.stack .market-footer .footer-inner p.footer-mark { font-size: clamp(4rem, 15vw, 13rem); }
+
+.hero-pilot { font-size: var(--small); color: var(--text-muted); }
+.hero-pilot a { color: var(--text); font-weight: 600; }
+
+/* Header: the pilot sign-in sits next to the main action. */
+.nav-signin { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--small); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav-signin:hover { text-decoration: underline; }
+.nav-narrow { display: none; }
+
+/* Bookmarks: folder tabs hanging from the bottom of the header, one per sheet, in that sheet's surface. The open tab stands
+   taller, in front of its neighbours, and runs on into its sheet; the others sit back, dimmed. */
+.market-header .header-inner { align-items: stretch; }
+.header-inner > .brand, .header-inner > nav:not(.bookmarks) { align-self: center; }
+.header-inner .bookmarks { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: flex-start; margin-left: -.9rem; }
+/* The first bookmark is the logo: it opens the first sheet and reads as the brand of the whole row. */
+.bookmarks .brand { font-size: 1.45rem; gap: 7px; }
+.bookmarks .brand svg { width: 24px; height: 24px; }
+.bookmarks .brand-period { color: var(--fix); }
+.bookmarks li:first-child a { padding-inline: .9rem 1rem; }
+.bookmarks ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; overflow-x: auto; scrollbar-width: none; }
+.bookmarks ol::-webkit-scrollbar { display: none; }
+.bookmarks li { flex: none; position: relative; }
+.bookmarks li + li { margin-left: -6px; }
+.bookmarks a {
+  position: relative; display: flex; align-items: center; height: 38px; padding: 0 1.05rem;
+  border-radius: 10px 10px 0 0; background: var(--tab); color: var(--tab-ink); text-decoration: none;
+  font-size: var(--small); font-weight: 700; white-space: nowrap;
+  filter: brightness(.62) saturate(.7);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .07);
+}
+.bookmarks li:nth-child(1) a, .bookmarks li:nth-child(2) a, .bookmarks li:nth-child(5) a { --tab: #2a2c29; --tab-ink: var(--text); --tab-on: var(--ground); }
+.bookmarks li:nth-child(4) a, .bookmarks li:nth-child(6) a { --tab: #363834; --tab-ink: var(--text); --tab-on: var(--card); }
+.bookmarks li:nth-child(3) a { --tab: var(--bone); --tab-ink: var(--bone-ink); }
+.bookmarks li:has(a[aria-current]) { z-index: 2; }
+/* The open tab runs on into its sheet, covering the sheet's top hairline. */
+.bookmarks a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: inherit; }
+.bookmarks a[aria-current] { height: 46px; filter: none; background: var(--tab-on, var(--tab)); padding-inline: 1.25rem; }
+.bookmarks a:not([aria-current]):hover { filter: brightness(.85) saturate(.9); }
+.bookmarks a:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bookmarks a { transition: height 260ms var(--ease-out), padding 260ms var(--ease-out), filter 200ms ease, background-color 200ms ease; }
+}
+/* On the bookmark line, the actions sit on the same line as the tabs: bottom-aligned at tab height, and the main action
+   takes a tab's shape. */
+@media (min-width: 1101px) {
+  .header-inner:has(.bookmarks) > nav:not(.bookmarks) { align-self: flex-end; height: 38px; }
+  .header-inner:has(.bookmarks) .header-cta { height: 38px; padding-block: 0; border-radius: 10px 10px 0 0; }
+}
+@media (max-width: 1440px) {
+  .bookmarks a { padding-inline: .8rem; }
+  .bookmarks a[aria-current] { padding-inline: 1rem; }
+  .market-header .header-inner { column-gap: 1rem; }
+  .header-inner nav { gap: 28px; }
+}
+/* Not enough room on one line: the actions take their own row above the bookmarks. */
+@media (max-width: 1100px) {
+  :root { --tabs: 46px; }
+  .market-header .header-inner { flex-wrap: wrap; row-gap: 0; }
+  .header-inner > .brand, .header-inner > nav:not(.bookmarks) { min-height: var(--bar); }
+  .header-inner .bookmarks { order: 3; flex-basis: 100%; height: var(--tabs); justify-content: flex-start; margin-left: 0; }
+  .header-inner > nav:not(.bookmarks) { margin-left: auto; }
+}
+
+/* The leak map: a single bookmark on the right edge of the page, standing apart from the sheets. */
+.side-tab {
+  position: fixed; right: 0; top: 50%; z-index: 26; transform: translateY(-50%);
+  writing-mode: vertical-rl; rotate: 180deg;
+  padding: 1.1rem .65rem 1.1rem .7rem; border-radius: 0 10px 10px 0;
+  background: var(--raised); color: var(--text); text-decoration: none;
+  font-size: var(--small); font-weight: 700; white-space: nowrap;
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / .08);
+}
+.side-tab:hover { background: var(--x1); }
+.side-tab:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-tab { transition: background-color 200ms ease, padding 260ms var(--ease-out); }
+  .side-tab:hover { padding-left: 1rem; }
+}
+
+.footer-links { display: flex; gap: 1.5rem; }
+
+@media (max-width: 1050px) {
+  .picks-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .picks-copy { grid-column: 1 / -1; }
+  .picks-layout .photo img { height: clamp(200px, 36svh, 380px); }
+  .stack .launch-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  :root { --bar: 64px; --sheet-radius: 12px; }
+  .nav-signin { font-size: .875rem; }
+  .nav-signin svg { display: none; }
+  .nav-wide { display: none; }
+  .nav-narrow { display: inline; }
+  .header-inner nav { gap: 16px; }
+  .market-header .header-inner { column-gap: .5rem; }
+  .market-header .header-cta { padding: .65rem .8rem; }
+  .stack .hero-panel { padding-bottom: 72px; }
+  .stack .hero-tiles-note { bottom: 24px; }
+  .stack .market-canvas { height: auto; }
+  .stack .market-ledger { contain: none; }
+  .stack .ways { height: auto; }
+  .stack .faq-section .faq-list { max-height: none; overflow: visible; }
+  .picks-layout { grid-template-columns: 1fr; }
+  .picks-layout .photo-pit { display: none; }
+  .picks-layout .photo img { height: auto; aspect-ratio: 3 / 2; }
+  :root { --tabs: 44px; }
+  .bookmarks ol { width: calc(100% + var(--gutter) * 2); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .bookmarks a { padding-inline: .8rem; height: 36px; }
+  .bookmarks a[aria-current] { height: 44px; padding-inline: 1rem; }
+  .side-tab { display: none; }
+}
+@media (max-width: 340px) { .nav-signin { display: none; } }

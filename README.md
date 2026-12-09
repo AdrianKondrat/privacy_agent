@@ -17,6 +17,8 @@ The leak map reads `src/data/leak-map.json`. Refresh it with `npm run leak-map-d
 
 The pages share an email signup with two optional follow-up questions, a hero wall of fictional personal details that flip face down, a market map of real breach data, the six leak paths, a sample leak record, and an FAQ. Headlines, the six paths and the question options live in `src/lib/launch.ts`. Astro serves the pages and the signup endpoint. React owns the hero tiles, the market map and the leak map. GSAP drives the headline reveal. On phones the market map becomes a ranked list.
 
+The home page is a paged deck of full-view sheets with folder-tab bookmarks; see the Layout section of [DESIGN.md](DESIGN.md). Links between the landing page and the pilot app go through `src/lib/site.ts`. Set `PUBLIC_KOVERR_SITE_ORIGIN` and `PUBLIC_KOVERR_APP_ORIGIN` at build time when either moves off workers.dev.
+
 The brand rule: exposure is black and white, and colour returns when something is fixed. Greys show exposure; one green marks fixed leaks and the main action. Reduced motion shows the fixed state without animation.
 
 ## Run locally

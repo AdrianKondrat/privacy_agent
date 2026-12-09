@@ -166,6 +166,10 @@ A neutral near-black ground with a stepped grey ramp for exposure, one green, an
 
 A 1280px measure with a fluid gutter. The home page runs: headline and form on a ground panel over a full-bleed wall of hero tiles in the first viewport, one breaches map with its ledger, the six ways out as a table on bone, a short "who picks it up" section with two greyscale photographs, the full sample record, the FAQ, and the green close.
 
+The home page is a deck of sheets (`src/styles/stack.css`, script in `Landing.astro`). On screens at least 761px wide and 560px tall the page does not scroll: one sheet fills the view under the header and a row of bookmarks. A scroll gesture builds up with nothing moving (70px of wheel travel, with trackpad momentum ignored) and then the next sheet slides up over the current one in 620ms, while the one beneath sinks back and darkens; scrolling up slides the sheet back down. A sheet never stops part way. Content taller than its sheet scrolls inside the sheet first. Arrow, Page, Space, Home and End keys and swipes do the same. Bookmarks are folder tabs hanging from the bottom of the header, on the same line as the actions (below 1100px the actions take a row above them). The first bookmark is the Koverr logo and opens the first sheet; the rest are named without numbers, one per sheet in that sheet's surface; the leak map sits apart as a single vertical bookmark on the right edge (in the footer on phones); the open tab stands taller and joins its sheet, and jumping several sheets riffles them in order. Phones and short windows get an ordinary scrolling page with the same sticky tabs following the section in view. Reduced motion keeps the paging without the slide. Sheets alternate ground, card, bone and the green close, and only sheets and tabs get rounded top corners.
+
+The landing page and the pilot app are two Workers that link as one site through `src/lib/site.ts`: the header's "Pilot sign in" goes to the app, and inside the app the Koverr mark and "Back to koverr." return to the landing page.
+
 Spacing has two intervals. A major break (88 to 168px) sits next to the bone and green fields. A shorter run (56 to 104px) separates dark sections from each other, where the tone change already marks the edge. Below 1050px the hero and sections stack into one column. Below 900px the header drops its links. On a phone the treemap becomes a ranked list, largest first, with the selected item's detail opening inline.
 
 ## Elevation & Depth
@@ -220,5 +224,5 @@ Two archival exchange-floor photographs, always greyscale, always captioned with
 - **Don't** use green for anything that is not a fix or the action to fix.
 - **Don't** add illustration, cartoon characters or decorative graphics.
 - **Don't** add shadows, gradients, glass or border-left accent stripes.
-- **Don't** stage sections with scroll fades, or animate tiles in.
+- **Don't** stage sections with scroll fades, or animate tiles in. The deck move is the one page-level motion: a whole sheet slides over the last, nothing fades in.
 - **Don't** set type under 14px or introduce a second typeface without a role Archivo cannot perform.

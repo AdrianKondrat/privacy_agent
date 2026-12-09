@@ -1,10 +1,14 @@
 ---
-const { href = '/' } = Astro.props;
+import { siteHref } from '../lib/site';
+// Inside the app the mark leads back to the landing page, which is a different origin in production.
+// `mark`: only the logo, without a link, for use inside another link (the first bookmark on the home page).
+const { href = siteHref(Astro.url), mark = false } = Astro.props;
+const Tag = mark ? 'span' : 'a';
 ---
-<a class="brand" href={href} aria-label="Koverr home">
+<Tag class="brand" href={mark ? undefined : href} aria-label={mark ? undefined : 'Koverr home'}>
   <svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none">
     <path d="M3 13V3h10m6 0h10v10m0 6v10H19m-6 0H3V19" stroke="currentColor" stroke-width="2.2"/>
     <path d="M11 10v12m10-12-8 6 8 6" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
   </svg>
   <span>koverr<span class="brand-period">.</span></span>
-</a>
+</Tag>

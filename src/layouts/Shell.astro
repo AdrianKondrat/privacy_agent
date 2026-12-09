@@ -6,9 +6,9 @@ import '@fontsource/archivo/latin-700.css';
 import '@fontsource/archivo/latin-800.css';
 import '../styles/site.css';
 import '../styles/market.css';
-interface Props { title: string; description: string; noindex?: boolean }
-const { title, description, noindex } = Astro.props;
-Astro.response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+interface Props { title: string; description: string; noindex?: boolean; referrerPolicy?: string }
+const { title, description, noindex, referrerPolicy = 'strict-origin-when-cross-origin' } = Astro.props;
+Astro.response.headers.set('Referrer-Policy', referrerPolicy);
 Astro.response.headers.set('X-Content-Type-Options', 'nosniff');
 Astro.response.headers.set('X-Frame-Options', 'DENY');
 ---
@@ -17,6 +17,7 @@ Astro.response.headers.set('X-Frame-Options', 'DENY');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content={referrerPolicy} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0f0f0e" />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -25,6 +26,7 @@ Astro.response.headers.set('X-Frame-Options', 'DENY');
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

@@ -3,7 +3,8 @@ import { hierarchy, treemap, treemapSquarify } from 'd3-hierarchy';
 
 interface Item { id: string; name: string; value: number; year?: number; level: number; detail?: string[]; share?: number }
 interface Sector { id: string; name: string; note: string; items: Item[] }
-interface Props { sectors: Sector[]; asOf: string; kind?: 'breaches' | 'trackers'; total?: number }
+// `fill`: the page sets the canvas height, and the treemap is laid out to the canvas's own box instead of a fixed aspect.
+interface Props { sectors: Sector[]; asOf: string; kind?: 'breaches' | 'trackers'; total?: number; fill?: boolean }
 
 type Node = { name: string; value?: number; item?: Item; sector?: Sector; children?: Node[] };
 
@@ -53,8 +54,10 @@ const layouts = {
   narrow: { width: 390, height: 560 },
 };
 
-export default function MarketMap({ sectors, asOf, kind = 'breaches' }: Props) {
+export default function MarketMap({ sectors, asOf, kind = 'breaches', fill = false }: Props) {
   const frame = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const [mode, setMode] = useState<keyof typeof layouts>('wide');
   const ordered = useMemo(() => [...sectors].sort((a, b) => b.items.reduce((s, i) => s + i.value, 0) - a.items.reduce((s, i) => s + i.value, 0)), [sectors]);
   const biggest = useMemo(() => ordered.flatMap(s => s.items).filter(i => i.level >= 3).sort((a, b) => b.value - a.value)[0], [ordered]);
@@ -63,14 +66,19 @@ export default function MarketMap({ sectors, asOf, kind = 'breaches' }: Props) {
   useEffect(() => {
     const element = frame.current;
     if (!element) return;
-    const observe = () => setMode(element.clientWidth < 640 ? 'narrow' : element.clientWidth < 900 ? 'mid' : 'wide');
+    const observe = () => {
+      setMode(element.clientWidth < 640 ? 'narrow' : element.clientWidth < 900 ? 'mid' : 'wide');
+      const area = canvas.current;
+      if (fill && area && area.clientHeight > 0) setBox({ width: area.clientWidth, height: area.clientHeight });
+    };
     observe();
     const observer = new ResizeObserver(observe);
     observer.observe(element);
+    if (canvas.current) observer.observe(canvas.current);
     return () => observer.disconnect();
   }, []);
 
-  const size = layouts[mode];
+  const size = (mode !== 'narrow' && box) || layouts[mode];
   const { sectorBoxes, tiles } = useMemo(() => {
     const root = hierarchy<Node>({
       name: 'all',
@@ -168,7 +176,7 @@ export default function MarketMap({ sectors, asOf, kind = 'breaches' }: Props) {
     <div className="market" data-kind={kind}>
       <div className="market-board" ref={frame}>
         {head}
-        <div className="market-canvas" data-ui style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+        <div className="market-canvas" data-ui ref={canvas} style={fill ? undefined : { aspectRatio: `${size.width} / ${size.height}` }}>
           {sectorBoxes.map(box => (
             <div key={box.data.sector!.id} className="market-sector" style={{ left: pct(box.x0, size.width), top: pct(box.y0, size.height), width: pct(box.x1 - box.x0, size.width), height: pct(box.y1 - box.y0, size.height) }}>
               <span>{box.data.sector!.name} · {compact.format(box.value ?? 0)}</span>

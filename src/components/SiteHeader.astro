@@ -1,14 +1,18 @@
 ---
 import Brand from './Brand.astro';
 import Icon from './Icon.astro';
-interface Props { links?: readonly (readonly [href: string, label: string])[]; cta?: readonly [href: string, label: string] }
-const { links = [], cta = ['#launch', 'Get early access'] } = Astro.props;
+import { appHref } from '../lib/site';
+// `brand={false}`: the page puts the logo somewhere else in the header itself (the home page's first bookmark).
+interface Props { links?: readonly (readonly [href: string, label: string])[]; cta?: readonly [href: string, label: string]; brand?: boolean }
+const { links = [], cta = ['#launch', 'Get early access'], brand = true } = Astro.props;
 ---
 <header class="site-header market-header">
   <div class="wrap header-inner">
-    <Brand />
+    {brand && <Brand />}
+    <slot />
     <nav aria-label="Main navigation">
       {links.map(([href, label]) => <a class="nav-detail" href={href}>{label}</a>)}
+      <a class="nav-signin" href={appHref(Astro.url)}><Icon name="lock" size={16} /> <span><span class="nav-wide">Pilot s</span><span class="nav-narrow">S</span>ign in</span></a>
       <a class="header-cta" href={cta[0]}>{cta[1]} <Icon name="diagonal" size={16} /></a>
     </nav>
   </div>
